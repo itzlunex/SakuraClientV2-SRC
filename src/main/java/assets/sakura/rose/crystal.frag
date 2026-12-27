@@ -1,0 +1,30 @@
+uniform vec4 optics;
+uniform vec3 tint;
+uniform mat4 model;
+in vec3 localPos,relative;
+void main(){
+    vec3 dir=normalize(relative);
+    vec3 edge=max(abs(localPos)-1.+optics.w,0.)/optics.w;
+    vec3 n=normalize(mat3(model)*(sign(localPos)*edge/max(vec3(.001),vec3(length(model[0].xyz),length(model[1].xyz),length(model[2].xyz)))));
+    if(dot(n,dir)>0.)discard;
+    float cosine=sat(-dot(dir,n));
+    float fresnel=.048+.952*pow(1.-cosine,4.);
+    float rim=sat((edge.x+edge.y+edge.z-1.)*1.6);
+    vec3 bent=refract(dir,n,1./1.48);
+    vec2 uv=gl_FragCoord.xy/res;
+    vec2 off=(project(relative+bent*.37)-uv)*optics.y;
+    vec3 glass=vec3(texture(scene,uv+off*.94).r,texture(scene,uv+off).g,texture(scene,uv+off*1.06).b);
+    glass=mix(glass,glass*tint*.65+tint*.38,optics.z);
+    vec3 reflection=reflect(dir,n);
+    vec2 st=project(relative+reflection*3.);
+    vec3 ambient=skyColor(reflection);
+    vec2 bound=min(st,1.-st);
+    ambient=mix(ambient,texture(scene,st).rgb,.6*smoothstep(0.,.16,min(bound.x,bound.y)));
+    vec3 c=mix(glass,ambient,optics.x*(.29+.68*fresnel));
+    float band=pow(sat(1.-abs(reflection.x+.43)),22.);
+    c+=optics.x*(.21*band+.08*rim)*tint;
+    float highlights=pow(sat(dot(reflection,normalize(vec3(.64,.74,-.2)))),48.);
+    float strip=pow(1.-abs(reflection.y-.32)*.7,30.);
+    c+=optics.x*(vec3(.85,.93,1.)*(rim*.50+highlights+strip*.8+fresnel*.47)+vec3(.22,.06,.12)*edge.y);
+    fragColor=vec4(c,1.);
+}

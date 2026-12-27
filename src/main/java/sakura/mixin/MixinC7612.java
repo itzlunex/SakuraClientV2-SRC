@@ -1,0 +1,59 @@
+package sakura.mixin;
+
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import net.minecraft.class_4184;
+import net.minecraft.class_761;
+import net.minecraft.class_9779;
+import net.minecraft.class_9922;
+import org.joml.Matrix4f;
+import org.joml.Vector4f;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import sakura.module.ModuleHelper85;
+import sakura.screen.RoseShaderRenderer;
+
+@Mixin({class_761.class})
+public abstract class MixinC7612 {
+   @Inject(
+      method = {"method_22710"},
+      at = {@At("HEAD")}
+   )
+   private void fn1(
+      class_9922 var1,
+      class_9779 var2,
+      boolean var3,
+      class_4184 var4,
+      Matrix4f var5,
+      Matrix4f var6,
+      Matrix4f var7,
+      GpuBufferSlice var8,
+      Vector4f var9,
+      boolean var10,
+      CallbackInfo var11
+   ) {
+      RoseShaderRenderer.fn2(var4, var5, var6);
+      ModuleHelper85.fn1(var4, var5, var6);
+   }
+
+   @Inject(
+      method = {"method_22710"},
+      at = {@At("RETURN")}
+   )
+   private void fn10(CallbackInfo var1) {
+      RoseShaderRenderer.fn457();
+      ModuleHelper85.fn453();
+   }
+
+   @Inject(
+      method = {"method_62204"},
+      at = {@At("HEAD")},
+      cancellable = true
+   )
+   private void fn11(CallbackInfo var1) {
+      if (RoseShaderRenderer.flag4) {
+         var1.cancel();
+      }
+   }
+}
