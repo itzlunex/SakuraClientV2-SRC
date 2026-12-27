@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "sakura",
-  "version": "1.4.0-test.8",
+  "version": "2",
   "name": "Sakura client",
   "description": "Sakura client a visuals and pvp client.",
   "authors": [
